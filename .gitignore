@@ -21,3 +21,6 @@ venv/
 Thumbs.db
 *.swp
 *~
+
+# Per-machine agent permissions (skeleton: AGENT_REPOS.example.md)
+AGENT_REPOS.local.md
