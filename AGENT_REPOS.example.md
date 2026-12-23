@@ -1,30 +1,32 @@
 # Agent repo permissions
 
-Tells AI agents what they may do with Git and GitHub in each repository.
+This file tells AI agents what they may do with Git and GitHub in each repository.
 
-This is the skeleton. The real file is `AGENT_REPOS.local.md`, which Git ignores because it names real repositories. To set up a machine:
+This copy is the skeleton. Agents read `AGENT_REPOS.local.md`, which Git ignores because it names real repositories. To set up a machine, copy the skeleton:
 
 ```bash
 cp -n AGENT_REPOS.example.md AGENT_REPOS.local.md
 ```
 
-Then fill in the table and point your global agent instructions at the file's absolute path. Only the owner grants permissions. Agents must not add or widen a row unless the owner asks.
+Fill in the table. Then add the file's absolute path to your global agent instructions, and tell agents to read it before they merge.
+
+Only the owner grants permissions. Agents must not add a row, or give a row more permissions, unless the owner asks.
 
 ## Default for every repository
 
-Do these without asking when the requested work is done and its checks pass:
+When the requested work is done and its checks pass, do these steps without asking:
 
-- Commit to a feature branch, never directly to the default branch.
+- Commit to a feature branch. Never commit directly to the default branch.
 - Push the branch to GitHub.
 - Open or update a pull request.
 
-Do not merge. Leave the pull request for the owner, unless the repository is listed below with `Merge PRs: yes`.
+Do not merge unless the table below lists the repository with `Merge PRs: yes`. Otherwise, leave the pull request for the owner.
 
-If the owner says not to commit, push, or open a pull request, that wins. A repository's own stricter rules win too.
+If the owner tells you not to commit, push, or open a pull request, follow the owner. If a repository has stricter rules, follow those rules.
 
 ## Repositories
 
-Match on the exact `owner/repo` from the Git remote. A repository that is not listed gets the default.
+Match the exact `owner/repo` from the Git remote. The default applies to every repository that is not in the table.
 
 | Repository | Merge PRs | Method | Notes |
 | --- | --- | --- | --- |
@@ -38,11 +40,11 @@ Match on the exact `owner/repo` from the Git remote. A repository that is not li
 - There are no merge conflicts, requested changes, or unresolved review comments.
 - The diff holds only the intended change, with no secrets.
 
-Merge with the listed method, then report the pull request link. If any condition fails, fix it or stop and tell the owner.
+Merge with the method in the table, then give the owner the pull request link. If a condition fails, fix the cause, or stop and tell the owner.
 
 ## Always ask first
 
-No row in the table grants these:
+The table never allows these actions. Ask the owner before each one:
 
 - Merging a pull request someone else opened
 - Force-pushing, or bypassing checks or branch protection
