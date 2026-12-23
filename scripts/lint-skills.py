@@ -143,39 +143,39 @@ def lint_skill_tree(skills_root: Path, *, require_use_when: bool, empty_ok: bool
     return errors
 
 
-def lint_vendored_pstack(root: Path) -> list[str]:
-    vendor_root = root / "vendor" / "pstack"
-    if not vendor_root.exists():
-        return [f"{vendor_root}: missing vendored pstack tree"]
+def lint_pstack_snapshot(root: Path) -> list[str]:
+    snapshot_root = root / "pstack"
+    if not snapshot_root.exists():
+        return [f"{snapshot_root}: missing pstack upstream snapshot"]
 
     errors: list[str] = []
-    license_path = vendor_root / "LICENSE"
+    license_path = snapshot_root / "LICENSE"
     if not license_path.is_file():
-        errors.append(f"{license_path}: vendored pstack is missing LICENSE")
+        errors.append(f"{license_path}: pstack snapshot is missing LICENSE")
 
-    attribution = root / "vendor" / "pstack-upstream.md"
+    attribution = snapshot_root / "UPSTREAM.md"
     if not attribution.is_file():
         errors.append(f"{attribution}: missing pstack attribution note")
     else:
         text = attribution.read_text(encoding="utf-8")
         if "Upstream repo" not in text:
             errors.append(f"{attribution}: attribution must record the upstream repo")
-        if "Vendored commit" not in text:
-            errors.append(f"{attribution}: attribution must record the vendored commit SHA")
+        if "Snapshot commit" not in text:
+            errors.append(f"{attribution}: attribution must record the snapshot commit SHA")
 
-    agents_dir = vendor_root / "agents"
+    agents_dir = snapshot_root / "agents"
     if not agents_dir.is_dir():
-        errors.append(f"{agents_dir}: vendored pstack is missing agents/")
+        errors.append(f"{agents_dir}: pstack snapshot is missing agents/")
     else:
         for required in ("poteto-agent.md", "comment-sicko.md"):
             agent = agents_dir / required
             if not agent.is_file():
                 errors.append(f"{agent}: missing agent definition required by pstack skills")
 
-    # Vendored skills keep upstream wording, so do not require the first-party
+    # Snapshot skills keep upstream wording, so do not require the first-party
     # "Use when" phrasing. Still require SKILL.md, name, description, and folder match.
     errors.extend(
-        lint_skill_tree(vendor_root / "skills", require_use_when=False)
+        lint_skill_tree(snapshot_root / "skills", require_use_when=False)
     )
     return errors
 
@@ -187,7 +187,7 @@ def lint_repo(root: Path) -> list[str]:
         return [f"{skills_root}: missing skills/ directory"]
 
     errors.extend(lint_skill_tree(skills_root, require_use_when=True))
-    errors.extend(lint_vendored_pstack(root))
+    errors.extend(lint_pstack_snapshot(root))
     return errors
 
 

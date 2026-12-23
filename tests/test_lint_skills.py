@@ -24,15 +24,15 @@ def write_skill(root: Path, folder: str, body: str, *, parent: str = "skills") -
     return skill_dir
 
 
-def write_vendored_pstack(root: Path, folder: str, body: str) -> None:
-    write_skill(root, folder, body, parent="vendor/pstack/skills")
-    agents = root / "vendor" / "pstack" / "agents"
+def write_pstack_snapshot(root: Path, folder: str, body: str) -> None:
+    write_skill(root, folder, body, parent="pstack/skills")
+    agents = root / "pstack" / "agents"
     agents.mkdir(parents=True, exist_ok=True)
     (agents / "poteto-agent.md").write_text("# poteto-agent\n", encoding="utf-8")
     (agents / "comment-sicko.md").write_text("# comment-sicko\n", encoding="utf-8")
-    (root / "vendor" / "pstack" / "LICENSE").write_text("MIT License\n", encoding="utf-8")
-    (root / "vendor" / "pstack-upstream.md").write_text(
-        "Upstream repo: https://github.com/cursor/plugins.git\nVendored commit: `abc123`\n",
+    (root / "pstack" / "LICENSE").write_text("MIT License\n", encoding="utf-8")
+    (root / "pstack" / "UPSTREAM.md").write_text(
+        "Upstream repo: https://github.com/cursor/plugins.git\nSnapshot commit: `abc123`\n",
         encoding="utf-8",
     )
 
@@ -45,6 +45,12 @@ description: Does a demo thing. Use when testing the linter.
 # Demo
 """
 
+PSTACK_SKILL = """---
+name: demo-pstack
+description: Demo snapshot skill.
+---
+"""
+
 
 class LintSkillsTest(unittest.TestCase):
     def test_repo_skill_passes(self) -> None:
@@ -55,30 +61,14 @@ class LintSkillsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_skill(root, "demo-skill", VALID)
-            write_vendored_pstack(
-                root,
-                "demo-pstack",
-                """---
-name: demo-pstack
-description: Demo vendored skill.
----
-""",
-            )
+            write_pstack_snapshot(root, "demo-pstack", PSTACK_SKILL)
             self.assertEqual(lint_skills.lint_repo(root), [])
 
     def test_missing_skill_md_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "skills" / "demo-skill").mkdir(parents=True)
-            write_vendored_pstack(
-                root,
-                "demo-pstack",
-                """---
-name: demo-pstack
-description: Demo vendored skill.
----
-""",
-            )
+            write_pstack_snapshot(root, "demo-pstack", PSTACK_SKILL)
             errors = lint_skills.lint_repo(root)
             self.assertTrue(any("missing SKILL.md" in error for error in errors))
 
@@ -90,15 +80,7 @@ description: Demo vendored skill.
                 "demo-skill",
                 VALID.replace("name: demo-skill", "name: other-skill"),
             )
-            write_vendored_pstack(
-                root,
-                "demo-pstack",
-                """---
-name: demo-pstack
-description: Demo vendored skill.
----
-""",
-            )
+            write_pstack_snapshot(root, "demo-pstack", PSTACK_SKILL)
             errors = lint_skills.lint_repo(root)
             self.assertTrue(any("does not match folder" in error for error in errors))
 
@@ -106,15 +88,7 @@ description: Demo vendored skill.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_skill(root, "demo-skill", "# no frontmatter\n")
-            write_vendored_pstack(
-                root,
-                "demo-pstack",
-                """---
-name: demo-pstack
-description: Demo vendored skill.
----
-""",
-            )
+            write_pstack_snapshot(root, "demo-pstack", PSTACK_SKILL)
             errors = lint_skills.lint_repo(root)
             self.assertTrue(any("YAML frontmatter" in error for error in errors))
 
@@ -130,23 +104,15 @@ description: Does a demo thing.
 ---
 """,
             )
-            write_vendored_pstack(
-                root,
-                "demo-pstack",
-                """---
-name: demo-pstack
-description: Demo vendored skill.
----
-""",
-            )
+            write_pstack_snapshot(root, "demo-pstack", PSTACK_SKILL)
             errors = lint_skills.lint_repo(root)
             self.assertTrue(any("Use when" in error for error in errors))
 
-    def test_vendored_skill_may_omit_use_when(self) -> None:
+    def test_snapshot_skill_may_omit_use_when(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_skill(root, "demo-skill", VALID)
-            write_vendored_pstack(
+            write_pstack_snapshot(
                 root,
                 "principle-prove-it-works",
                 """---
@@ -157,7 +123,7 @@ description: Verify against the real artifact, not a proxy.
             )
             self.assertEqual(lint_skills.lint_repo(root), [])
 
-    def test_first_party_still_requires_use_when_when_vendor_exists(self) -> None:
+    def test_first_party_still_requires_use_when_when_snapshot_exists(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_skill(
@@ -169,7 +135,7 @@ description: Does a demo thing.
 ---
 """,
             )
-            write_vendored_pstack(
+            write_pstack_snapshot(
                 root,
                 "principle-prove-it-works",
                 """---
@@ -181,11 +147,11 @@ description: Verify against the real artifact, not a proxy.
             errors = lint_skills.lint_repo(root)
             self.assertTrue(any("Use when" in error for error in errors))
 
-    def test_vendored_skill_still_needs_matching_name(self) -> None:
+    def test_snapshot_skill_still_needs_matching_name(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_skill(root, "demo-skill", VALID)
-            write_vendored_pstack(
+            write_pstack_snapshot(
                 root,
                 "principle-prove-it-works",
                 """---
