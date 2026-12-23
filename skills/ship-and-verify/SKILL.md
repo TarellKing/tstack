@@ -83,7 +83,9 @@ Do this for every open pull request that you made, after CI finishes and again a
    - **Not valid, or no longer applies.** Find the concrete reason.
    - **Unclear, or about security, access, billing, or data.** Ask the user.
 4. Push the fixes first. Then reply to each comment with the commit that fixed it, or with the reason that no change is needed.
-5. Run `pr-ready.sh` again, because a push can start a new review. Repeat until it prints `READY`.
+5. Run `pr-ready.sh` again, because a push can start a new review.
+6. Read the bot's latest summary, in the pull request description or its comment, and check that it covers your latest commit. A reply shows that you answered a finding, not that you fixed it. If the summary still lists the finding, go back to step 2.
+7. Repeat until `pr-ready.sh` prints `READY` and no valid finding is left.
 
 Do not use a review bot's score or its passing check as proof. A bot can give a top score and pass its check while its comments are still open.
 
