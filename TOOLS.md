@@ -1,30 +1,30 @@
 # Development environment tools
 
-What to install on any machine that uses these skills. Install **Core** everywhere, and add the other groups when the work needs them.
+This file lists the tools to install on a machine that uses these skills. Install the core tools on every machine. Install a tool from the other groups when a project needs it.
 
-Keep this list generic: tool names and public install links only. Account IDs, profile names, hostnames, and credentials do not belong here.
+This repository is public. List only tool names and public install links. Do not add account IDs, profile names, hostnames, or credentials.
 
 ## Core
 
 | Tool | Command | Why |
 | --- | --- | --- |
-| [Git](https://git-scm.com/downloads) | `git` | Everything |
+| [Git](https://git-scm.com/downloads) | `git` | Version control, and cloning this repo |
 | [GitHub CLI](https://cli.github.com) | `gh` | Pull requests, CI checks, `ship-and-verify`, the pstack PR watcher |
 | [Node.js](https://nodejs.org) 24 LTS, through [nvm](https://github.com/nvm-sh/nvm) | `node`, `npm` | Agent CLIs, JavaScript projects, `statechart` |
 | [Bun](https://bun.sh) | `bun` | The pstack PR watcher |
-| [Python 3](https://www.python.org/downloads/) | `python3` | This repo's lint, scripting |
+| [Python 3](https://www.python.org/downloads/) | `python3` | This repo's lint script, other scripts |
 | [uv](https://docs.astral.sh/uv/) | `uv` | Python packages and virtual environments |
 | [ripgrep](https://github.com/BurntSushi/ripgrep) | `rg` | Code search, the pstack worktree audit |
 | [jq](https://jqlang.org) | `jq` | JSON in scripts, the pstack worktree audit |
 | curl, unzip, make, a C compiler | `curl`, `unzip`, `make`, `gcc` | Installers and builds (`build-essential` on Debian and Ubuntu) |
 | [Docker Engine](https://docs.docker.com/engine/install/) with Compose v2 | `docker` | Local services |
-| [Claude Code](https://code.claude.com/docs) or another agent CLI | `claude` | Runs the skills |
+| [Claude Code](https://code.claude.com/docs) or another agent CLI | `claude` | Loads and runs the skills |
 
-ripgrep must be a real binary on `PATH`. Some agent shells define `rg` as a shell function, which scripts cannot see.
+Install ripgrep even if `rg` already works inside your agent. Some agents define `rg` as a shell function, and scripts cannot call it. Without the real binary, the pstack worktree audit cannot tell that a chat used a worktree recently, and it may list that worktree as safe to remove.
 
 ## Cloud and infrastructure
 
-No skill here calls these directly. `ship-and-verify` uses whichever ones the project deploys with.
+No skill calls these tools by name. `ship-and-verify` uses the ones your project deploys with.
 
 | Tool | Command | Install when |
 | --- | --- | --- |
@@ -38,20 +38,20 @@ No skill here calls these directly. `ship-and-verify` uses whichever ones the pr
 
 | Tool | Command | Why |
 | --- | --- | --- |
-| [gitleaks](https://github.com/gitleaks/gitleaks) | `gitleaks` | Catch secrets before a push. This repo's CI runs it too |
-| [ShellCheck](https://www.shellcheck.net) | `shellcheck` | Lint shell scripts |
+| [gitleaks](https://github.com/gitleaks/gitleaks) | `gitleaks` | Finds secrets before you push. This repo's CI also runs it |
+| [ShellCheck](https://www.shellcheck.net) | `shellcheck` | Finds bugs in shell scripts |
 
 ## Optional
 
 | Tool | Command | Install when |
 | --- | --- | --- |
-| [mise](https://mise.jdx.dev) | `mise` | You use `/statechart`. It fetches the pinned Java, TLC, and Lean versions |
-| [tmux](https://github.com/tmux/tmux/wiki) | `tmux` | You keep long sessions running on a remote machine |
-| [Tailscale](https://tailscale.com/download) | `tailscale` | You need private access between your machines |
+| [mise](https://mise.jdx.dev) | `mise` | You use `/statechart`, which installs Java, TLC, and Lean through mise |
+| [tmux](https://github.com/tmux/tmux/wiki) | `tmux` | You need a session to keep running after you disconnect |
+| [Tailscale](https://tailscale.com/download) | `tailscale` | You connect your machines over a private network |
 
 ## Check a machine
 
-Run this in bash. It prints each missing tool and changes nothing.
+This command prints each missing tool. It does not install or change anything.
 
 ```bash
 bash -c 'for t in git gh node npm bun python3 uv rg jq curl unzip make gcc docker claude \
@@ -63,11 +63,11 @@ docker compose version >/dev/null 2>&1 || echo "missing: docker compose v2"'
 
 ## Sign in
 
-Installing a CLI does not sign it in. Each machine needs its own login:
+Sign in to each CLI on each machine:
 
 - `gh auth login`
 - `claude`, then `/login`
-- `aws login` or `aws configure sso`, then check with `aws sts get-caller-identity`
+- `aws login` or `aws configure sso`, then `aws sts get-caller-identity` to confirm
 - `gcloud auth login`
 
-Never commit the credentials these commands create.
+Never commit the credentials that these commands create.
