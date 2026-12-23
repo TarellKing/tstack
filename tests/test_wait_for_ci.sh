@@ -20,6 +20,7 @@ assert_exit() {
   output="$("$@" 2>&1)"
   actual=$?
   set -e
+  LAST_OUTPUT="$output"
   if [[ "$actual" -ne "$expected" ]]; then
     fail "expected exit ${expected}, got ${actual}: $*
 ${output}"
@@ -79,6 +80,11 @@ if [[ "$cmd" == "pr" && "$sub" == "checks" ]]; then
     echo "no checks reported" >&2
     exit 1
   fi
+  if [[ "${MOCK_CHECKS_STATE:-ready}" == "late" && ! -e "$MOCK_LATE_MARKER" ]]; then
+    touch "$MOCK_LATE_MARKER"
+    echo "no checks reported" >&2
+    exit 1
+  fi
   echo "lint  pass"
   if [[ "${MOCK_CHECKS_STATE:-ready}" == "pending" ]]; then
     exit 8
@@ -123,8 +129,14 @@ assert_exit 1 env MOCK_WATCH_EXIT=1 "$SCRIPT" --pr 7 --timeout 5 --appear-wait 2
 assert_exit 0 env MOCK_CHECKS_STATE=pending "$SCRIPT" --pr 7 --timeout 5 --appear-wait 2 --interval 1
 grep -q -- "--watch" "$MOCK_LOG" || fail "pending checks should still be watched"
 
-# Missing checks eventually fail.
+# Missing checks fail with a message once the appear wait runs out.
 assert_exit 1 env MOCK_CHECKS_STATE=missing "$SCRIPT" --pr 7 --timeout 5 --appear-wait 0 --interval 1
+grep -q "no CI checks appeared" <<<"$LAST_OUTPUT" || fail "missing checks should explain the failure"
+
+# Checks that appear after the first look are still watched.
+: >"$MOCK_LOG"
+assert_exit 0 env MOCK_CHECKS_STATE=late MOCK_LATE_MARKER="$WORKDIR/late" "$SCRIPT" --pr 7 --timeout 5 --appear-wait 4 --interval 1
+grep -q -- "--watch" "$MOCK_LOG" || fail "late checks should be watched"
 
 # Explicit run id uses gh run watch.
 : >"$MOCK_LOG"
