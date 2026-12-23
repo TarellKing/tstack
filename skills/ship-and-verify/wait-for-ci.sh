@@ -157,10 +157,9 @@ detect_pr() {
 checks_exist_for_pr() {
   local target="$1"
   local output
-  set +e
-  output="$(gh_cmd pr checks "$target" 2>&1)"
-  local status=$?
-  set -e
+  local status=0
+  # Do not toggle errexit here. The caller turns it off to read our return code.
+  output="$(gh_cmd pr checks "$target" 2>&1)" || status=$?
   if grep -qiE 'no checks|no required checks' <<<"$output"; then
     return 1
   fi
