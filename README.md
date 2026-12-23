@@ -19,6 +19,8 @@ If a skill cannot be written without a private value, it does not belong in this
 tstack/
 ├── README.md
 ├── AGENTS.md                   # agent install procedure for every skill
+├── TOOLS.md                    # tools to install in a dev environment
+├── AGENT_REPOS.example.md      # skeleton: what agents may do in each repo
 ├── .github/workflows/ci.yml    # secret scan + skill lint on PRs and main
 ├── scripts/
 │   ├── lint-skills.py          # frontmatter and layout checks
@@ -42,6 +44,10 @@ First-party skills live in `skills/<skill-name>/`. The folder name must match th
 Tell your agent: **install tstack by following AGENTS.md**.
 
 That file tells the agent to install every skill in `skills/*` and `pstack/skills/*`, plus the pstack agent definitions when the target tool supports custom agents. Invoke a skill by name (for example `/ship-and-verify`) or let the agent select it from the `description` when the task matches.
+
+The skills call command-line tools such as `gh`, `bun`, and `rg`. [`TOOLS.md`](TOOLS.md) lists what to install on a new machine and how to check it.
+
+[`AGENT_REPOS.example.md`](AGENT_REPOS.example.md) is a skeleton for telling agents which repositories they may merge pull requests in. Copy it to `AGENT_REPOS.local.md`, which Git ignores, and fill in your own.
 
 ## pstack
 
