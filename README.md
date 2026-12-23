@@ -18,86 +18,38 @@ If a skill cannot be written without a private value, it does not belong in this
 ```text
 tstack/
 ├── README.md
+├── AGENTS.md                   # agent install procedure for every skill
 ├── .github/workflows/ci.yml    # secret scan + skill lint on PRs and main
 ├── scripts/
 │   ├── lint-skills.py          # frontmatter and layout checks
-│   └── sync-pstack.sh          # re-vendor pstack from upstream
+│   └── sync-pstack.sh          # refresh the pstack upstream snapshot
 ├── tests/                      # lint and helper-script tests
 ├── skills/                     # Tarell's own skills
 │   └── <skill-name>/
 │       ├── SKILL.md            # required: name + description frontmatter
 │       └── …                   # optional helper scripts, templates, references
-└── vendor/
-    ├── pstack-upstream.md      # attribution: repo, path, commit SHA
-    └── pstack/                 # verbatim snapshot of the public pstack plugin
-        ├── LICENSE
-        ├── skills/
-        └── agents/
+└── pstack/                     # verbatim snapshot of the public pstack plugin
+    ├── UPSTREAM.md             # attribution: repo, path, commit SHA
+    ├── LICENSE
+    ├── skills/
+    └── agents/
 ```
 
-First-party skills live in `skills/<skill-name>/`. The folder name must match the `name` field in `SKILL.md`. Vendored pstack stays under `vendor/pstack/` so upstream syncs can replace that tree without touching `skills/`.
+First-party skills live in `skills/<skill-name>/`. The folder name must match the `name` field in `SKILL.md`. The pstack upstream snapshot stays under `pstack/` so syncs can replace that tree without touching `skills/`.
 
-## Install and use a skill
+## Install
 
-Copy or symlink a skill directory into the skills folder your agent already loads.
+Tell your agent: **install tstack by following AGENTS.md**.
 
-**Claude Code (project):**
-
-```bash
-mkdir -p .claude/skills
-ln -s /path/to/tstack/skills/ship-and-verify .claude/skills/ship-and-verify
-# or: cp -R /path/to/tstack/skills/ship-and-verify .claude/skills/
-```
-
-**Claude Code (personal):**
-
-```bash
-mkdir -p ~/.claude/skills
-ln -s /path/to/tstack/skills/ship-and-verify ~/.claude/skills/ship-and-verify
-```
-
-**Cursor (project):**
-
-```bash
-mkdir -p .cursor/skills
-ln -s /path/to/tstack/skills/ship-and-verify .cursor/skills/ship-and-verify
-```
-
-**Cursor (personal):**
-
-```bash
-mkdir -p ~/.cursor/skills
-ln -s /path/to/tstack/skills/ship-and-verify ~/.cursor/skills/ship-and-verify
-```
-
-Invoke a skill by name (for example `/ship-and-verify`) or let the agent select it from the `description` when the task matches.
-
-Symlinks keep a work environment on the public skill. If you copy instead, treat the copy as disposable and re-pull from tstack when the skill changes. Do not edit private values into the copy and then push those edits here.
+That file tells the agent to install every skill in `skills/*` and `pstack/skills/*`, plus the pstack agent definitions when the target tool supports custom agents. Invoke a skill by name (for example `/ship-and-verify`) or let the agent select it from the `description` when the task matches.
 
 ## pstack
 
-[pstack](https://github.com/cursor/plugins/tree/main/pstack) is Lauren Tan's public Cursor plugin: engineering skills, `principle-*` skills, playbooks, and the `poteto-agent` / `comment-sicko` agent definitions those skills spawn. tstack vendors a verbatim copy so the same skills can be pulled one way alongside `ship-and-verify`.
+[pstack](https://github.com/cursor/plugins/tree/main/pstack) is Lauren Tan's public Cursor plugin: engineering skills, `principle-*` skills, playbooks, and the `poteto-agent` / `comment-sicko` agent definitions those skills spawn. tstack keeps a verbatim upstream snapshot so the same skills can be pulled one way alongside `ship-and-verify`.
 
-Vendored files live in `vendor/pstack/`. The upstream MIT license is `vendor/pstack/LICENSE`. [`vendor/pstack-upstream.md`](vendor/pstack-upstream.md) records the upstream repo, path, and exact commit SHA.
+The snapshot lives in `pstack/`. The upstream MIT license is `pstack/LICENSE`. [`pstack/UPSTREAM.md`](pstack/UPSTREAM.md) records the upstream repo, path, and exact commit SHA.
 
-Install pstack skills the same way as first-party skills, from the vendored tree:
-
-```bash
-mkdir -p ~/.cursor/skills
-for skill in /path/to/tstack/vendor/pstack/skills/*; do
-  ln -s "$skill" ~/.cursor/skills/"$(basename "$skill")"
-done
-```
-
-If the environment loads custom agents, also install:
-
-```bash
-mkdir -p ~/.cursor/agents
-ln -s /path/to/tstack/vendor/pstack/agents/poteto-agent.md ~/.cursor/agents/poteto-agent.md
-ln -s /path/to/tstack/vendor/pstack/agents/comment-sicko.md ~/.cursor/agents/comment-sicko.md
-```
-
-Use `ship-and-verify` for the local-or-cloud proof loop after a change. Use pstack skills for the broader engineering workflow (`/poteto-mode`, principle skills, verification-skill generators, the Babysit playbook). Do not edit vendored files in place; sync them.
+Use `ship-and-verify` for the local-or-cloud proof loop after a change. Use pstack skills for the broader engineering workflow (`/poteto-mode`, principle skills, verification-skill generators, the Babysit playbook). Do not edit snapshot files in place; sync them.
 
 ### Sync pstack
 
@@ -106,11 +58,11 @@ scripts/sync-pstack.sh          # upstream main
 scripts/sync-pstack.sh <ref>    # branch, tag, or commit
 ```
 
-The script re-pulls `pstack/` from https://github.com/cursor/plugins, replaces `vendor/pstack/`, updates the recorded SHA, and leaves `skills/` untouched. Run it twice with the same ref and the tree stays the same.
+The script re-pulls `pstack/` from https://github.com/cursor/plugins, replaces the `pstack/` snapshot, updates the recorded SHA in `pstack/UPSTREAM.md`, and leaves `skills/` untouched. Run it twice with the same ref and the tree stays the same.
 
 ## Add a new skill
 
-1. Create `skills/<skill-name>/SKILL.md`. Use lowercase letters, numbers, and hyphens only. The folder name and frontmatter `name` must match. Do not add first-party skills under `vendor/`.
+1. Create `skills/<skill-name>/SKILL.md`. Use lowercase letters, numbers, and hyphens only. The folder name and frontmatter `name` must match. Do not add first-party skills under `pstack/`.
 2. Put YAML frontmatter at the top:
 
    ```yaml

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Re-pull the public pstack plugin into vendor/pstack at a given upstream ref.
+# Re-pull the public pstack plugin into pstack/ at a given upstream ref.
 # Leaves skills/ (Tarell's own skills) untouched.
 set -euo pipefail
 
@@ -7,16 +7,16 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REF="${1:-main}"
 UPSTREAM_URL="${PSTACK_UPSTREAM_URL:-https://github.com/cursor/plugins.git}"
 UPSTREAM_PATH="${PSTACK_UPSTREAM_PATH:-pstack}"
-DEST="$ROOT/vendor/pstack"
-ATTR="$ROOT/vendor/pstack-upstream.md"
+DEST="$ROOT/pstack"
+ATTR="$ROOT/pstack/UPSTREAM.md"
 
 usage() {
   cat <<'EOF'
 Usage: scripts/sync-pstack.sh [ref]
 
 Clone cursor/plugins (or PSTACK_UPSTREAM_URL), check out [ref] (default: main),
-and replace vendor/pstack with the upstream pstack/ tree. Records the resolved
-commit SHA in vendor/pstack-upstream.md. Does not modify skills/.
+and replace the pstack/ upstream snapshot with the upstream pstack/ tree.
+Records the resolved commit SHA in pstack/UPSTREAM.md. Does not modify skills/.
 
 Environment:
   PSTACK_UPSTREAM_URL    Git URL (default: https://github.com/cursor/plugins.git)
@@ -29,8 +29,8 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
   exit 0
 fi
 
-if [[ "$DEST" != "$ROOT/vendor/pstack" ]]; then
-  echo "sync-pstack: refusing to write outside vendor/pstack" >&2
+if [[ "$DEST" != "$ROOT/pstack" ]]; then
+  echo "sync-pstack: refusing to write outside pstack/" >&2
   exit 1
 fi
 
@@ -74,7 +74,6 @@ fi
 SHA="$(git -C "$TMP/repo" rev-parse HEAD)"
 SHORT="$(git -C "$TMP/repo" rev-parse --short HEAD)"
 
-mkdir -p "$ROOT/vendor"
 rm -rf "$DEST"
 mkdir -p "$DEST"
 cp -a "$SRC/." "$DEST/"
@@ -82,22 +81,22 @@ cp -a "$SRC/." "$DEST/"
 SKILL_COUNT="$(find "$DEST/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
 
 cat >"$ATTR" <<EOF
-# Vendored pstack
+# pstack upstream snapshot
 
 This tree is a verbatim snapshot of the public pstack plugin. Do not edit files
-under \`vendor/pstack/\`; re-run \`scripts/sync-pstack.sh\` instead.
+under \`pstack/\` except by re-running \`scripts/sync-pstack.sh\`.
 
 | Field | Value |
 | --- | --- |
 | Upstream repo | ${UPSTREAM_URL} |
 | Upstream path | ${UPSTREAM_PATH} |
 | Requested ref | ${REF} |
-| Vendored commit | \`${SHA}\` |
+| Snapshot commit | \`${SHA}\` |
 | Skill count | ${SKILL_COUNT} |
-| License | MIT, see \`vendor/pstack/LICENSE\` |
+| License | MIT, see \`pstack/LICENSE\` |
 
 Homepage: https://github.com/cursor/plugins/tree/${SHORT}/pstack
 EOF
 
-echo "sync-pstack: vendored ${SHA} (${SKILL_COUNT} skills) into vendor/pstack"
+echo "sync-pstack: snapshot ${SHA} (${SKILL_COUNT} skills) written to pstack/"
 echo "sync-pstack: left skills/ untouched"

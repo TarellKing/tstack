@@ -32,7 +32,7 @@ Look for built-in verification before inventing a new check:
 - Project test, lint, and build commands in README, Makefile, package.json, or CI workflows
 - A repo or product `/verify` (or equivalent) skill that already knows how to launch the app
 - CI jobs that deploy and then run smoke tests
-- Vendored pstack pieces, when they are installed: [`principle-prove-it-works`](../../vendor/pstack/skills/principle-prove-it-works/SKILL.md) (check the real artifact, not a proxy), [`create-verification-skill`](../../vendor/pstack/skills/create-verification-skill/SKILL.md) / [`maintain-verification-skill`](../../vendor/pstack/skills/maintain-verification-skill/SKILL.md) (scripted app verification), and the [`Babysit` playbook](../../vendor/pstack/skills/poteto-mode/playbooks/babysit.md) when the remaining work is driving an open PR to merge-ready
+- pstack snapshot pieces, when they are installed: [`principle-prove-it-works`](../../pstack/skills/principle-prove-it-works/SKILL.md) (check the real artifact, not a proxy), [`create-verification-skill`](../../pstack/skills/create-verification-skill/SKILL.md) / [`maintain-verification-skill`](../../pstack/skills/maintain-verification-skill/SKILL.md) (scripted app verification), and the [`Babysit` playbook](../../pstack/skills/poteto-mode/playbooks/babysit.md) when the remaining work is driving an open PR to merge-ready
 
 Use those. Add custom steps only for the checks they do not cover.
 
@@ -72,7 +72,7 @@ Record the CI result and a link to the run or checks page.
 
 ### 3.3 Unblock a stuck step
 
-If pstack is installed and the remaining work is PR babysitting (conflicts, review threads, CI) rather than proving the feature itself, follow [`vendor/pstack/skills/poteto-mode/playbooks/babysit.md`](../../vendor/pstack/skills/poteto-mode/playbooks/babysit.md). Babysitting never authorizes merging.
+If pstack is installed and the remaining work is PR babysitting (conflicts, review threads, CI) rather than proving the feature itself, follow [`pstack/skills/poteto-mode/playbooks/babysit.md`](../../pstack/skills/poteto-mode/playbooks/babysit.md). Babysitting never authorizes merging.
 
 If a step is blocked, diagnose before retrying:
 
